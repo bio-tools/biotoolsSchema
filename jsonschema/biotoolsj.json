@@ -1445,6 +1445,67 @@
 							"version": {
 								"$ref": "#/$defs/versionType",
 								"description": "Version information (typically a version number) of the software applicable to this publication."
+							},
+							"metadata": {
+								"title": "Registry publication metadata",
+								"description": "Bibliographic details and citation count populated by bio.tools.",
+								"readOnly": true,
+								"type": [
+									"object",
+									"null"
+								],
+								"properties": {
+									"title": {
+										"type": [
+											"string",
+											"null"
+										]
+									},
+									"abstract": {
+										"type": [
+											"string",
+											"null"
+										]
+									},
+									"date": {
+										"anyOf": [
+											{
+												"$ref": "#/$defs/registryTimestamp"
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"citationCount": {
+										"type": "integer"
+									},
+									"authors": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": [
+														"string",
+														"null"
+													]
+												}
+											},
+											"required": [
+												"name"
+											],
+											"additionalProperties": false
+										}
+									},
+									"journal": {
+										"type": [
+											"string",
+											"null"
+										]
+									}
+								},
+								"additionalProperties": false
 							}
 						},
 						"additionalProperties": false,
@@ -1582,6 +1643,96 @@
 							}
 						]
 					}
+				},
+				"owner": {
+					"title": "Record owner",
+					"description": "Username of the bio.tools account that owns the record.",
+					"readOnly": true,
+					"type": "string",
+					"minLength": 1
+				},
+				"additionDate": {
+					"description": "Date and time the tool was registered in bio.tools.",
+					"readOnly": true,
+					"anyOf": [
+						{"$ref": "#/$defs/registryTimestamp"},
+						{"type": "null"}
+					]
+				},
+				"lastUpdate": {
+					"$ref": "#/$defs/registryTimestamp",
+					"description": "Date and time the tool record was last updated in bio.tools.",
+					"readOnly": true
+				},
+				"editPermission": {
+					"title": "Edit permission",
+					"description": "Controls who can edit the record in bio.tools.",
+					"type": "object",
+					"properties": {
+						"type": {
+							"title": "Permission type",
+							"type": "string",
+							"enum": [
+								"private",
+								"public",
+								"group"
+							]
+						},
+						"authors": {
+							"title": "Authorized editors",
+							"description": "Usernames listed as editors for this record.",
+							"type": "array",
+							"items": {
+								"title": "Username",
+								"type": "string",
+								"minLength": 1
+							}
+						}
+					},
+					"required": [
+						"type"
+					],
+					"additionalProperties": false
+				},
+				"validated": {
+					"title": "ID validated",
+					"description": "Whether bio.tools has validated the tool identifier (0 for no, 1 for yes).",
+					"readOnly": true,
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 1
+				},
+				"homepage_status": {
+					"title": "Homepage status",
+					"description": "Homepage availability according to bio.tools (0 for up, 1 for down, 2 for dead).",
+					"readOnly": true,
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 2
+				},
+				"elixir_badge": {
+					"title": "ELIXIR badge",
+					"description": "The registry's integer code for the tool's ELIXIR badge.",
+					"readOnly": true,
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 7
+				},
+				"confidence_flag": {
+					"title": "Tool confidence",
+					"description": "The bio.tools curation confidence level, when assigned.",
+					"type": [
+						"string",
+						"null"
+					],
+					"enum": [
+						"tool",
+						"high",
+						"medium",
+						"low",
+						"very low",
+						null
+					]
 				}
 			},
 			"required": [
@@ -1723,6 +1874,11 @@
 			"description": "Digital Object Identifier.",
 			"type": "string",
 			"pattern": "^10\\.[0-9]{4,9}/[A-Za-z0-9\\[\\]<>():;_/.+\\-]+(?![\\s\\S])"
+		},
+		"registryTimestamp": {
+			"type": "string",
+			"format": "date-time",
+			"pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)(?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
 		}
 	}
 }

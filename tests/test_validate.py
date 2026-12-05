@@ -39,6 +39,66 @@ class ValidateTests(unittest.TestCase):
         result = self.run_cli(MINIMAL, COLLECTION)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_api_record_accepts_registry_fields_and_unset_metadata(self):
+        record = {
+            **self.tool,
+            "owner": "example-owner",
+            "additionDate": "2023-08-03T11:10:00Z",
+            "lastUpdate": "2026-10-12T10:11:12.123456Z",
+            "editPermission": {"type": "group", "authors": ["example-editor"]},
+            "validated": 1,
+            "homepage_status": 2,
+            "elixir_badge": 7,
+            "confidence_flag": None,
+            "license": None,
+            "publication": [
+                {
+                    "doi": "10.0000/example",
+                    "pmid": None,
+                    "metadata": {
+                        "title": "Example article",
+                        "abstract": "",
+                        "date": None,
+                        "citationCount": 4,
+                        "authors": [{"name": "Example author"}],
+                        "journal": "Example journal",
+                    },
+                },
+                {"pmid": "123456", "metadata": None},
+            ],
+        }
+        single = self.write_json("api.tool.json", record)
+        batch = self.write_json("api.tools.json", [record])
+        result = self.run_cli("--api", single, batch)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = self.run_cli(single)
+        self.assertIn(f"{single}: $.license:", result.stderr)
+        self.assertIn(f"{single}: $.publication[0].pmid:", result.stderr)
+
+    def test_api_mode_still_checks_required_fields_and_registry_types(self):
+        record = {
+            **self.tool,
+            "name": None,
+            "unknown": None,
+            "additionDate": None,
+            "lastUpdate": "yesterday",
+            "editPermission": {"type": "unknown"},
+            "validated": True,
+            "homepage_status": 3,
+            "confidence_flag": "unknown",
+            "publication": [{"pmid": "123456", "metadata": {"citationCount": "4"}}],
+        }
+        path = self.write_json("invalid-api.json", record)
+        result = self.run_cli("--api", path)
+        self.assertEqual(result.returncode, 1)
+        for field in (
+            "name", "lastUpdate", "editPermission.type", "validated",
+            "homepage_status", "confidence_flag", "publication[0].metadata.citationCount",
+        ):
+            self.assertIn(f"{path}: $.{field}:", result.stderr)
+        self.assertIn("('unknown' was unexpected)", result.stderr)
+        self.assertNotIn("$.additionDate:", result.stderr)
+
     def test_single_tool_entry_point_used_by_editors(self):
         path = SCHEMA_DIR / "biotools-tool.json"
         schema = json.loads(path.read_text(encoding="utf-8"))

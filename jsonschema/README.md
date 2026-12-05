@@ -24,6 +24,12 @@ For example, list the ELIXIR communities directly from the schema with `jq`.
 jq -r '."$defs".tool.properties.elixirCommunity.items.enum[]' jsonschema/biotoolsj.json
 ```
 
+## Records from the bio.tools API
+
+Run `python jsonschema/validate.py --api record.json` for a downloaded tool or array of tools. For a paginated response, extract its `list` array first. API mode treats null optional tool metadata as unset.
+
+`editPermission` and `confidence_flag` are optional registry settings. The schema marks `owner`, `additionDate`, `lastUpdate`, `validated`, `homepage_status`, `elixir_badge`, and `publication[].metadata` as read-only. The browser editor preserves those values in the JSON preview and download. [bio.tools API reference](https://biotools.readthedocs.io/en/latest/api_reference.html)
+
 ## Migrating from the Draft 4 schema
 
 Use a Draft 2020-12 validator and change `#/definitions/tool` to `#/$defs/tool`. Field names and array structure carry over. The schema checks URL schemes and identifier syntax, requires a term or URI for EDAM concepts, and requires a DOI, PMID, or PMCID for publications. Credits can use a name, email, or URL. Both bare ORCID iDs and ORCID URLs work.

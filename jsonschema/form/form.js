@@ -16,6 +16,7 @@ const sections = [
   ["Functions", ["function"]],
   ["Links and publications", ["link", "download", "documentation", "relation", "publication"]],
   ["Credits", ["credit"]],
+  ["Registry settings", ["editPermission", "confidence_flag"]],
 ];
 
 let schema;
@@ -68,6 +69,7 @@ function labelFor(key) {
 function renderFields(node, path, container, names = Object.keys(node.properties)) {
   for (const key of names) {
     const field = resolve(node.properties[key]);
+    if (field.readOnly) continue;
     const label = field.title || labelFor(key);
     const fieldPath = [...path, key];
     const required = node.required?.includes(key) ?? false;
@@ -81,6 +83,12 @@ function renderField(field, label, path, required, key) {
     const group = element("fieldset", "nested");
     group.append(element("legend", "", label));
     renderFields(field, path, group);
+    if (!required) {
+      group.append(button(`Clear ${label.toLowerCase()}`, () => {
+        setValue(path, undefined);
+        renderRecord();
+      }));
+    }
     return group;
   }
 
@@ -95,7 +103,9 @@ function renderField(field, label, path, required, key) {
 
   if (field.enum) {
     input.add(new Option("Select a value", ""));
-    for (const option of field.enum) input.add(new Option(option, option));
+    for (const option of field.enum) {
+      if (option !== null) input.add(new Option(option, option));
+    }
   } else if (input.tagName === "TEXTAREA") {
     input.rows = 4;
   }
@@ -154,7 +164,9 @@ function renderRecord() {
     title, keys.filter((key) => Object.hasOwn(tool.properties, key) && !shown.has(key)),
   ]);
   for (const [, keys] of groups) for (const key of keys) shown.add(key);
-  groups.push(["Other fields", Object.keys(tool.properties).filter((key) => !shown.has(key))]);
+  groups.push(["Other fields", Object.keys(tool.properties).filter((key) =>
+    !shown.has(key) && !resolve(tool.properties[key]).readOnly
+  )]);
 
   for (const [title, keys] of groups) {
     if (!keys.length) continue;
